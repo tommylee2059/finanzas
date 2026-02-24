@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<title>Finanzas · Pareja</title>
+<link rel="manifest" href="#" id="manifest-placeholder">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f13;
+  --surface: #18181f;
+  --surface2: #22222c;
+  --border: #2a2a36;
+  --text: #f0f0f4;
+  --muted: #7a7a8e;
+  --dim: #44445a;
+  --accent: #c8f564;
+  --accent2: #6b8cff;
+  --accent3: #ff7eb3;
+  --danger: #ff5f5f;
+  --warn: #ffb347;
+  --teal: #34d399;
+  --cat-super: #4ade80;
+  --cat-rest: #f97316;
+  --cat-trans: #60a5fa;
+  --cat-subs: #a78bfa;
+  --cat-hogar: #fb923c;
+  --cat-viajes: #34d399;
+  --cat-salud: #f472b6;
+  --cat-inver: #c8f564;
+  --cat-compras: #e879f9;
+  --cat-deporte: #22d3ee;
+  --cat-coche: #fbbf24;
+  --cat-otros: #94a3b8;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body { height:100%; overflow:hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.app {
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   VIEWS — main containers
+═══════════════════════════════════════ */
+.view { display:none; flex-direction:column; height:100%; }
+.view.active { display:flex; }
+
+/* ═══════════════════════════════════════
+   DASHBOARD VIEW
+═══════════════════════════════════════ */
+#view-dashboard { flex-direction: column; }
+
+.statusbar {
+  padding: 12px 20px 4px;
+  display:flex; justify-content:space-between;
+  font-size:12px; font-weight:500; color:var(--muted);
+  flex-shrink: 0;
+}
+
+.header {
+  padding: 8px 20px 12px;
+  display:flex; justify-content:space-between; align-items:center;
+  flex-shrink: 0;
+}
+.header-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 800; letter-spacing: -0.5px;
+}
+.header-right { display:flex; gap:10px; align-items:center; }
+.header-import-btn {
+  display:flex; align-items:center; gap:6px;
+  background: rgba(200,245,100,0.1);
+  border: 1px solid rgba(200,245,100,0.25);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px; font-weight: 700; color: var(--accent);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.header-import-btn:active { background: rgba(200,245,100,0.2); }
+.header-avatar {
+  width:36px; height:36px; border-radius:50%;
+  background: linear-gradient(135deg, var(--accent2), var(--accent3));
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:700; flex-shrink:0;
+}
+
+.pages { flex:1; overflow:hidden; position:relative; min-height:0; }
+.page {
+  display:none; flex-direction:column; overflow-y:auto;
+  height:100%; padding-bottom:20px;
+  -webkit-overflow-scrolling: touch;
+}
+.page.active { display:flex; }
+.scroll-content { padding:0 20px; display:flex; flex-direction:column; gap:16px; }
+
+/* ── Period bar ── */
+.period-bar {
+  display:flex; gap:8px; padding:0 20px 4px;
+  overflow-x:auto; scrollbar-width:none; flex-shrink:0;
+}
+.period-bar::-webkit-scrollbar { display:none; }
+.period-pill {
+  flex-shrink:0; padding:6px 14px; border-radius:20px;
+  font-size:13px; font-weight:500;
+  background:var(--surface); color:var(--muted);
+  cursor:pointer; border:1px solid var(--border); transition:all 0.2s;
+}
+.period-pill.active { background:var(--accent); color:#0f0f13; border-color:var(--accent); font-weight:700; }
+
+/* ── Hero card ── */
+.hero-card {
+  background:var(--surface); border-radius:24px;
+  padding:24px; border:1px solid var(--border);
+  position:relative; overflow:hidden;
+}
+.hero-card::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:180px; height:180px;
+  background:radial-gradient(circle,rgba(200,245,100,0.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.hero-amount { font-family:'Syne',sans-serif; font-size:44px; font-weight:800; letter-spacing:-2px; line-height:1; margin-bottom:4px; }
+.hero-amount span { color:var(--accent); }
+.hero-sub { font-size:13px; color:var(--muted); margin-bottom:20px; }
+.budget-track { background:var(--surface2); border-radius:8px; height:8px; overflow:hidden; margin-bottom:8px; }
+.budget-fill { height:100%; border-radius:8px; background:linear-gradient(90deg,var(--accent2),var(--accent)); transition:width 0.6s ease; }
+.budget-fill.warn { background:linear-gradient(90deg,var(--warn),#ff9a1a); }
+.budget-fill.danger { background:linear-gradient(90deg,var(--danger),#ff3030); }
+.budget-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+.budget-meta strong { color:var(--text); }
+
+/* ── Stats row ── */
+.stats-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.stat-card { background:var(--surface); border-radius:18px; padding:16px; border:1px solid var(--border); }
+.stat-icon { font-size:20px; margin-bottom:8px; }
+.stat-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; }
+.stat-value { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; letter-spacing:-0.5px; }
+.stat-value.good { color:var(--accent); }
+.stat-value.bad { color:var(--danger); }
+.stat-delta { font-size:12px; color:var(--muted); margin-top:2px; }
+
+/* ── Section title ── */
+.section-title { display:flex; justify-content:space-between; align-items:center; font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
+.section-link { font-family:'DM Sans',sans-serif; font-size:13px; color:var(--accent2); font-weight:400; cursor:pointer; }
+
+/* ── Mini chart ── */
+.mini-chart { display:flex; align-items:flex-end; gap:6px; height:60px; }
+.bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+.bar { width:100%; border-radius:6px 6px 0 0; background:var(--surface2); transition:height 0.5s ease; min-height:4px; }
+.bar.current { background:linear-gradient(180deg,var(--accent),rgba(200,245,100,0.5)); }
+.bar-label { font-size:10px; color:var(--muted); }
+
+/* ── Cat list ── */
+.cat-list { display:flex; flex-direction:column; gap:10px; }
+.cat-item { display:flex; align-items:center; gap:12px; }
+.cat-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.cat-name { flex:1; font-size:14px; }
+.cat-track { flex:2; background:var(--surface2); border-radius:4px; height:5px; overflow:hidden; }
+.cat-fill { height:100%; border-radius:4px; }
+.cat-amount { font-size:13px; font-weight:500; min-width:60px; text-align:right; }
+
+/* ── Transaction list ── */
+.tx-list { display:flex; flex-direction:column; gap:2px; }
+.tx-item {
+  display:flex; align-items:center; gap:14px;
+  padding:12px; border-radius:14px;
+  background:var(--surface); border:1px solid transparent;
+  cursor:pointer; transition:border-color 0.2s;
+}
+.tx-item:active { border-color:var(--border); }
+.tx-icon { width:42px; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.tx-info { flex:1; min-width:0; }
+.tx-name { font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tx-meta { font-size:12px; color:var(--muted); margin-top:1px; }
+.tx-cat-badge { font-size:10px; padding:2px 7px; border-radius:10px; font-weight:600; margin-top:3px; display:inline-block; }
+.tx-amount { text-align:right; flex-shrink:0; }
+.tx-amount-val { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+.tx-amount-val.income { color:var(--accent); }
+.tx-who { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* ── Chips ── */
+.chip-row { display:flex; gap:8px; flex-wrap:wrap; }
+.chip { padding:6px 12px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:var(--surface); color:var(--muted); transition:all 0.2s; }
+.chip.active { border-color:var(--accent2); background:rgba(107,140,255,0.1); color:var(--accent2); }
+
+/* ── Alerts ── */
+.alert { background:rgba(255,95,95,0.08); border:1px solid rgba(255,95,95,0.25); border-radius:14px; padding:12px 14px; display:flex; align-items:flex-start; gap:10px; }
+.alert-icon { font-size:18px; }
+.alert-text { font-size:13px; line-height:1.4; }
+.alert-text strong { color:var(--danger); }
+.alert.info { background:rgba(107,140,255,0.08); border-color:rgba(107,140,255,0.25); }
+.alert.info strong { color:var(--accent2); }
+.alert.success { background:rgba(200,245,100,0.06); border-color:rgba(200,245,100,0.2); }
+.alert.success strong { color:var(--accent); }
+
+/* ── Budget page ── */
+.budget-cat-card { background:var(--surface); border-radius:18px; padding:16px 18px; border:1px solid var(--border); display:flex; flex-direction:column; gap:10px; }
+.budget-cat-header { display:flex; justify-content:space-between; align-items:center; }
+.budget-cat-name { display:flex; align-items:center; gap:10px; font-weight:600; }
+.budget-cat-icon { font-size:20px; }
+.budget-cat-amounts { display:flex; align-items:baseline; gap:4px; }
+.budget-spent { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; }
+.budget-total-txt { font-size:13px; color:var(--muted); }
+.budget-edit-btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:4px 10px; font-size:12px; color:var(--muted); cursor:pointer; font-family:'DM Sans',sans-serif; }
+.add-btn { display:flex; align-items:center; justify-content:center; gap:8px; background:var(--accent); color:#0f0f13; border-radius:16px; padding:14px; font-family:'Syne',sans-serif; font-weight:700; font-size:15px; cursor:pointer; border:none; width:100%; }
+
+/* ── Couple ── */
+.couple-card { background:var(--surface); border-radius:20px; padding:20px; border:1px solid var(--border); }
+.couple-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.couple-person { display:flex; align-items:center; gap:10px; }
+.couple-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; }
+.couple-name { font-weight:600; font-size:15px; }
+.couple-total { font-size:22px; font-weight:800; font-family:'Syne',sans-serif; }
+.vs-divider { font-size:12px; color:var(--muted); font-weight:600; }
+.split-bar-wrap { margin-top:12px; }
+.split-bar { height:10px; border-radius:10px; display:flex; overflow:hidden; gap:2px; margin-bottom:6px; }
+.split-a { background:var(--accent2); border-radius:10px 0 0 10px; transition:width 0.5s; }
+.split-b { background:var(--accent3); border-radius:0 10px 10px 0; flex:1; }
+.split-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+.shared-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+.shared-row:last-child { border-bottom:none; }
+.shared-label { font-size:14px; }
+.shared-amount { font-weight:600; font-size:14px; }
+.tag-shared { background:rgba(107,140,255,0.15); color:var(--accent2); font-size:11px; padding:2px 8px; border-radius:8px; font-weight:600; }
+
+/* ── Investments ── */
+.invest-card { background:var(--surface); border-radius:20px; padding:18px; border:1px solid var(--border); }
+.invest-header { display:flex; justify-content:space-between; margin-bottom:14px; }
+.invest-name { font-weight:600; font-size:15px; }
+.invest-type { font-size:11px; color:var(--muted); margin-top:2px; }
+.invest-value { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; text-align:right; }
+.invest-delta-pos { color:var(--accent); font-size:13px; }
+.invest-delta-neg { color:var(--danger); font-size:13px; }
+.invest-bar-wrap { display:flex; gap:4px; height:4px; border-radius:4px; overflow:hidden; }
+.invest-bar-fill { background:var(--accent); }
+.invest-bar-rest { background:var(--surface2); flex:1; }
+.total-invest { background:linear-gradient(135deg,#1a1a28,#1e1e2e); border:1px solid var(--border); border-radius:20px; padding:20px; text-align:center; }
+.total-invest-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.total-invest-val { font-family:'Syne',sans-serif; font-size:38px; font-weight:800; color:var(--accent); letter-spacing:-1px; }
+.total-invest-delta { font-size:13px; color:var(--accent); margin-top:4px; }
+
+/* ── Cofres ── */
+.cofres-summary { background:linear-gradient(135deg,#1a1a28,#1e2030); border:1px solid var(--border); border-radius:20px; padding:20px; display:flex; justify-content:space-between; align-items:center; }
+.cofres-summary-left .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+.cofres-summary-left .value { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; color:var(--accent); letter-spacing:-1px; }
+.cofres-summary-left .sub { font-size:12px; color:var(--muted); margin-top:2px; }
+.cofres-summary-right { text-align:right; }
+.cofres-summary-right .label { font-size:12px; color:var(--muted); margin-bottom:4px; }
+.cofres-summary-right .value { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; color:var(--accent3); }
+.cofre-card { background:var(--surface); border-radius:20px; padding:18px; border:1px solid var(--border); cursor:pointer; transition:border-color 0.2s; position:relative; overflow:hidden; }
+.cofre-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:20px 20px 0 0; }
+.cofre-card.color-yellow::before { background:linear-gradient(90deg,#fbbf24,#f59e0b); }
+.cofre-card.color-blue::before { background:linear-gradient(90deg,var(--accent2),#4040ff); }
+.cofre-card.color-pink::before { background:linear-gradient(90deg,var(--accent3),#c040a0); }
+.cofre-card.color-green::before { background:linear-gradient(90deg,var(--accent),#80cc00); }
+.cofre-card.color-teal::before { background:linear-gradient(90deg,#34d399,#0d9488); }
+.cofre-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+.cofre-emoji { font-size:28px; margin-bottom:6px; }
+.cofre-name { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
+.cofre-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+.cofre-badge { font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; background:rgba(200,245,100,0.1); color:var(--accent); }
+.cofre-badge.urgent { background:rgba(255,179,71,0.12); color:var(--warn); }
+.cofre-badge.done { background:rgba(74,222,128,0.12); color:#4ade80; }
+.cofre-amounts { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+.cofre-current { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; }
+.cofre-target { font-size:13px; color:var(--muted); }
+.cofre-track { background:var(--surface2); border-radius:6px; height:7px; overflow:hidden; margin-bottom:10px; }
+.cofre-fill { height:100%; border-radius:6px; transition:width 0.6s ease; }
+.cofre-footer { display:flex; justify-content:space-between; align-items:center; }
+.cofre-monthly { font-size:13px; }
+.cofre-monthly strong { color:var(--accent); }
+.cofre-deadline { font-size:12px; color:var(--muted); text-align:right; }
+.interest-chip { display:inline-flex; align-items:center; gap:6px; background:rgba(200,245,100,0.08); border:1px solid rgba(200,245,100,0.2); border-radius:12px; padding:8px 14px; font-size:13px; cursor:pointer; }
+.interest-chip.selected { background:rgba(200,245,100,0.15); border-color:var(--accent); }
+.interest-chip .rate { font-weight:700; color:var(--accent); font-family:'Syne',sans-serif; }
+
+/* ── Smart budget ── */
+.smart-header { background:var(--surface); border-radius:20px; padding:18px; border:1px solid var(--border); }
+.smart-header-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; margin-bottom:14px; }
+.smart-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); }
+.smart-row:last-child { border-bottom:none; }
+.smart-row-label { display:flex; align-items:center; gap:8px; font-size:14px; }
+.smart-row-val { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+.smart-row-val.pos { color:var(--accent); }
+.smart-row-val.neg { color:var(--danger); }
+.fixed-expense-item { background:var(--surface); border-radius:14px; padding:14px 16px; border:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+.fixed-expense-icon { font-size:22px; width:40px; text-align:center; }
+.fixed-expense-info { flex:1; }
+.fixed-expense-name { font-size:14px; font-weight:500; }
+.fixed-expense-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+.fixed-expense-right { text-align:right; }
+.fixed-expense-amount { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+.fixed-expense-day { font-size:11px; color:var(--muted); margin-top:2px; }
+.upcoming-chip { background:rgba(255,179,71,0.08); border:1px solid rgba(255,179,71,0.2); border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; }
+.upcoming-info { flex:1; }
+.upcoming-name { font-size:13px; font-weight:600; }
+.upcoming-sub { font-size:12px; color:var(--muted); margin-top:1px; }
+.upcoming-amount { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--warn); }
+.recurring-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:8px; letter-spacing:0.3px; }
+.badge-fixed { background:rgba(107,140,255,0.12); color:var(--accent2); }
+.badge-variable { background:rgba(255,179,71,0.12); color:var(--warn); }
+.badge-occasional { background:rgba(148,163,184,0.12); color:#94a3b8; }
+
+/* ── Bottom nav ── */
+.bottom-nav {
+  flex-shrink:0;
+  background:var(--bg); border-top:1px solid var(--border);
+  display:flex; padding:10px 0 max(20px, env(safe-area-inset-bottom));
+}
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:6px 0; transition:opacity 0.2s; }
+.nav-icon { font-size:22px; }
+.nav-label { font-size:10px; color:var(--muted); font-weight:500; letter-spacing:0.3px; transition:color 0.2s; }
+.nav-item.active .nav-label { color:var(--accent); }
+.nav-dot { width:4px; height:4px; border-radius:50%; background:var(--accent); opacity:0; transition:opacity 0.2s; }
+.nav-item.active .nav-dot { opacity:1; }
+
+/* ═══════════════════════════════════════
+   IMPORT VIEW
+═══════════════════════════════════════ */
+#view-import { background: var(--bg); }
+
+.import-header {
+  padding: 48px 20px 16px;
+  display:flex; align-items:center; gap:12px; flex-shrink:0;
+}
+.back-btn {
+  width:36px; height:36px; border-radius:12px;
+  background:var(--surface); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:18px; flex-shrink:0;
+  transition: background 0.2s;
+}
+.back-btn:active { background: var(--surface2); }
+.import-header-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; letter-spacing:-0.5px; }
+
+.import-screens { flex:1; overflow:hidden; position:relative; min-height:0; }
+.import-screen { display:none; flex-direction:column; height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:40px; }
+.import-screen.active { display:flex; }
+.import-scroll { padding:0 20px; display:flex; flex-direction:column; gap:14px; }
+
+/* Upload zone */
+.upload-area {
+  border:2px dashed var(--border); border-radius:24px;
+  padding:40px 24px; display:flex; flex-direction:column;
+  align-items:center; gap:12px; cursor:pointer;
+  transition:all 0.2s; background:var(--surface);
+  position:relative; text-align:center;
+}
+.upload-area:hover, .upload-area.dragover { border-color:var(--accent); background:rgba(200,245,100,0.04); }
+.upload-area input { position:absolute; inset:0; opacity:0; cursor:pointer; font-size:0; }
+.upload-icon { font-size:40px; }
+.upload-title { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; }
+.upload-sub { font-size:13px; color:var(--muted); line-height:1.5; }
+.upload-banks { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.bank-badge { padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; background:var(--surface2); border:1px solid var(--border); color:var(--muted); }
+
+/* How it works */
+.how-card { background:var(--surface); border-radius:20px; padding:18px; border:1px solid var(--border); }
+.how-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:14px; }
+.how-step { display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.how-step:last-child { border-bottom:none; }
+.how-num { width:26px; height:26px; border-radius:50%; background:rgba(200,245,100,0.1); border:1px solid rgba(200,245,100,0.25); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--accent); flex-shrink:0; margin-top:1px; }
+.how-text { font-size:13px; line-height:1.5; color:var(--muted); }
+.how-text strong { color:var(--text); }
+
+/* Account status */
+.section-label { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; padding:0 20px; }
+.dedup-banner { background:var(--surface); border:1px solid var(--border); border-radius:20px; overflow:hidden; }
+.dedup-banner-header { padding:14px 16px 10px; display:flex; align-items:center; gap:10px; }
+.dedup-banner-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; }
+.dedup-accounts { display:flex; flex-direction:column; }
+.dedup-account { display:flex; align-items:center; gap:12px; padding:10px 16px; border-top:1px solid var(--border); }
+.dedup-acc-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.dedup-acc-info { flex:1; }
+.dedup-acc-name { font-size:13px; font-weight:600; }
+.dedup-acc-last { font-size:11px; color:var(--muted); margin-top:2px; font-family:'IBM Plex Mono',monospace; }
+.dedup-acc-status { font-size:11px; font-weight:600; padding:3px 8px; border-radius:8px; background:rgba(107,140,255,0.1); color:var(--accent2); white-space:nowrap; }
+
+/* Memory panel */
+.memory-panel { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:16px; }
+.memory-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.memory-row:last-child { border-bottom:none; }
+.memory-concept { flex:1; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); }
+.memory-arrow { color:var(--dim); }
+
+/* Processing screen */
+.processing-wrap { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; padding:40px 20px; }
+.proc-icon { font-size:56px; animation:pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.1);opacity:0.8} }
+.proc-title { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; text-align:center; }
+.proc-sub { font-size:14px; color:var(--muted); text-align:center; margin-top:4px; }
+.proc-steps { display:flex; flex-direction:column; gap:10px; width:100%; max-width:320px; }
+.proc-step { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px; background:var(--surface); border:1px solid var(--border); font-size:13px; transition:all 0.3s; }
+.proc-step.done { border-color:rgba(200,245,100,0.3); background:rgba(200,245,100,0.05); }
+.proc-step.active { border-color:var(--accent2); background:rgba(107,140,255,0.07); }
+.proc-step-icon { font-size:18px; }
+
+/* Doubts screen */
+.doubt-header { padding:0 20px 16px; flex-shrink:0; }
+.doubt-count { display:inline-flex; align-items:center; gap:8px; background:rgba(255,154,77,0.1); border:1px solid rgba(255,154,77,0.25); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:600; color:var(--warn); margin-bottom:12px; }
+.doubt-title { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.5px; line-height:1.2; margin-bottom:6px; }
+.doubt-sub { font-size:13px; color:var(--muted); line-height:1.5; }
+.doubt-card { background:var(--surface); border-radius:20px; padding:18px; border:1px solid var(--border); margin:0 20px; transition:all 0.25s ease; }
+.doubt-tx { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.doubt-tx-icon { width:46px; height:46px; border-radius:14px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.doubt-tx-info { flex:1; }
+.doubt-tx-name { font-size:15px; font-weight:600; margin-bottom:2px; }
+.doubt-tx-meta { font-size:12px; color:var(--muted); }
+.doubt-tx-amount { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; }
+.doubt-question { font-size:13px; color:var(--muted); margin-bottom:12px; }
+.cat-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.cat-btn { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; border:1px solid var(--border); background:var(--surface2); cursor:pointer; transition:all 0.15s; font-size:13px; font-weight:500; color:var(--text); }
+.cat-btn:hover { transform:scale(1.02); }
+.cat-btn.selected { border-width:2px; }
+.cat-dot-sm { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.doubt-actions { display:flex; gap:10px; margin-top:14px; }
+.btn-confirm { flex:1; padding:14px; background:var(--accent); color:#0a0a0f; border-radius:14px; border:none; font-family:'Syne',sans-serif; font-size:14px; font-weight:700; cursor:pointer; }
+.btn-skip { padding:14px 18px; background:var(--surface2); color:var(--muted); border-radius:14px; border:1px solid var(--border); font-size:14px; font-weight:500; cursor:pointer; }
+.doubt-progress { display:flex; align-items:center; gap:10px; padding:0 20px; margin-top:12px; flex-shrink:0; }
+.progress-bar { flex:1; height:4px; background:var(--surface2); border-radius:4px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--accent); border-radius:4px; transition:width 0.4s ease; }
+.progress-label { font-size:12px; color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+
+/* Summary screen */
+.summary-hero { background:var(--surface); border-radius:24px; padding:24px; border:1px solid var(--border); text-align:center; position:relative; overflow:hidden; }
+.summary-hero::before { content:''; position:absolute; top:-30px; left:50%; transform:translateX(-50%); width:200px; height:200px; background:radial-gradient(circle,rgba(200,245,100,0.07) 0%,transparent 70%); }
+.summary-bank-badge { display:inline-flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:4px 12px; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:12px; }
+.summary-count { font-family:'Syne',sans-serif; font-size:52px; font-weight:800; letter-spacing:-2px; color:var(--accent); }
+.summary-label { font-size:14px; color:var(--muted); margin-top:2px; }
+.summary-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat-mini { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; }
+.stat-mini-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px; }
+.stat-mini-val { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; }
+.stat-mini-val.pos { color:var(--teal); }
+.stat-mini-val.neg { color:var(--danger); }
+.cat-sum-row { display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; }
+.cat-sum-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.cat-sum-name { flex:1; font-size:14px; }
+.cat-sum-count { font-size:12px; color:var(--muted); margin-right:8px; }
+.cat-sum-amount { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+.new-badge { background:rgba(200,245,100,0.1); border:1px solid rgba(200,245,100,0.2); border-radius:8px; padding:2px 7px; font-size:10px; font-weight:700; color:var(--accent); }
+.learned-badge { background:rgba(107,140,255,0.1); border:1px solid rgba(107,140,255,0.2); border-radius:8px; padding:2px 7px; font-size:10px; font-weight:700; color:var(--accent2); }
+.btn-primary { padding:16px; background:var(--accent); color:#0a0a0f; border-radius:16px; border:none; font-family:'Syne',sans-serif; font-size:16px; font-weight:800; cursor:pointer; width:100%; }
+.dedup-result-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:18px; }
+.dedup-result-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; margin-bottom:14px; }
+.dedup-row { display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.dedup-row:last-child { border-bottom:none; }
+.dedup-row-label { color:var(--muted); }
+.dedup-row-val { font-weight:600; font-family:'IBM Plex Mono',monospace; font-size:13px; }
+.dedup-row-val.new-val { color:var(--accent); }
+.dedup-row-val.skip-val { color:var(--dim); }
+
+/* ── Shared utilities ── */
+.fade-in { animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.spacer { height:16px; }
+.spacer-sm { height:10px; }
+
+/* New import badge on nav */
+.nav-badge { position:absolute; top:4px; right:calc(50% - 18px); width:8px; height:8px; background:var(--warn); border-radius:50%; border:2px solid var(--bg); }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ════════════════════════════════════════
+     VIEW: DASHBOARD
+════════════════════════════════════════ -->
+<div class="view active" id="view-dashboard">
+
+  <div class="statusbar">
+    <span id="status-time">9:41</span>
+    <span>● ● ●</span>
+  </div>
+
+  <div class="header">
+    <div class="header-title" id="page-title">Febrero 2025</div>
+    <div class="header-right">
+      <div class="header-import-btn" onclick="openImport()">⬆ Importar</div>
+      <div class="header-avatar">A</div>
+    </div>
+  </div>
+
+  <div class="pages">
+
+    <!-- ── RESUMEN ── -->
+    <div class="page active fade-in" id="page-resumen">
+      <div class="period-bar">
+        <div class="period-pill">Ene</div>
+        <div class="period-pill active">Feb</div>
+        <div class="period-pill">Mar</div>
+        <div class="period-pill">Abr</div>
+        <div class="period-pill">May</div>
+      </div>
+      <div class="scroll-content">
+        <div class="hero-card">
+          <div class="hero-label">Gastado este mes</div>
+          <div class="hero-amount">2.847<span>,30€</span></div>
+          <div class="hero-sub">de 4.000€ presupuestados · quedan 19 días</div>
+          <div class="budget-track"><div class="budget-fill warn" style="width:71%"></div></div>
+          <div class="budget-meta"><span><strong>71%</strong> usado</span><span>Quedan <strong>1.152,70€</strong></span></div>
+        </div>
+        <div class="alert">
+          <div class="alert-icon">⚠️</div>
+          <div class="alert-text"><strong>Restaurantes</strong> ha superado el presupuesto. Llevas 340€ de 300€.</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-label">Ahorro mes</div><div class="stat-value good">+620€</div><div class="stat-delta">vs 480€ mes pasado</div></div>
+          <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-label">Gasto diario</div><div class="stat-value">103€</div><div class="stat-delta">media 28 días</div></div>
+        </div>
+        <div>
+          <div class="section-title"><span>Últimos 6 meses</span></div><br>
+          <div class="mini-chart">
+            <div class="bar-wrap"><div class="bar" style="height:55%"></div><div class="bar-label">Sep</div></div>
+            <div class="bar-wrap"><div class="bar" style="height:72%"></div><div class="bar-label">Oct</div></div>
+            <div class="bar-wrap"><div class="bar" style="height:48%"></div><div class="bar-label">Nov</div></div>
+            <div class="bar-wrap"><div class="bar" style="height:65%"></div><div class="bar-label">Dic</div></div>
+            <div class="bar-wrap"><div class="bar" style="height:80%"></div><div class="bar-label">Ene</div></div>
+            <div class="bar-wrap"><div class="bar current" style="height:71%"></div><div class="bar-label">Feb</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title"><span>Por categoría</span><span class="section-link" onclick="switchPage('presupuesto')">Ver todo →</span></div><br>
+          <div class="cat-list">
+            <div class="cat-item"><div class="cat-dot" style="background:var(--cat-hogar)"></div><div class="cat-name">Hogar</div><div class="cat-track"><div class="cat-fill" style="width:100%;background:var(--cat-hogar)"></div></div><div class="cat-amount">1.200€</div></div>
+            <div class="cat-item"><div class="cat-dot" style="background:var(--cat-super)"></div><div class="cat-name">Supermercado</div><div class="cat-track"><div class="cat-fill" style="width:65%;background:var(--cat-super)"></div></div><div class="cat-amount">520€</div></div>
+            <div class="cat-item"><div class="cat-dot" style="background:var(--cat-rest)"></div><div class="cat-name">Restaurantes</div><div class="cat-track"><div class="cat-fill" style="width:100%;background:var(--cat-rest)"></div></div><div class="cat-amount" style="color:var(--danger)">340€ ⚠</div></div>
+            <div class="cat-item"><div class="cat-dot" style="background:var(--cat-coche)"></div><div class="cat-name">Coche</div><div class="cat-track"><div class="cat-fill" style="width:50%;background:var(--cat-coche)"></div></div><div class="cat-amount">250€</div></div>
+            <div class="cat-item"><div class="cat-dot" style="background:var(--cat-subs)"></div><div class="cat-name">Suscripciones</div><div class="cat-track"><div class="cat-fill" style="width:30%;background:var(--cat-subs)"></div></div><div class="cat-amount">87€</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title"><span>Últimos movimientos</span><span class="section-link" onclick="switchPage('movimientos')">Ver todos →</span></div><br>
+          <div class="tx-list">
+            <div class="tx-item"><div class="tx-icon" style="background:rgba(74,222,128,0.12)">🛒</div><div class="tx-info"><div class="tx-name">Mercadona</div><div class="tx-meta">Hoy, 10:22 · Abanca</div><div class="tx-cat-badge" style="background:rgba(74,222,128,0.12);color:var(--cat-super)">Supermercado</div></div><div class="tx-amount"><div class="tx-amount-val expense">-67,40€</div><div class="tx-who">🧑 Tú</div></div></div>
+            <div class="tx-item"><div class="tx-icon" style="background:rgba(249,115,22,0.12)">🍕</div><div class="tx-info"><div class="tx-name">Grosso Napoletano</div><div class="tx-meta">Ayer · Sabadell</div><div class="tx-cat-badge" style="background:rgba(249,115,22,0.12);color:var(--cat-rest)">Restaurantes</div></div><div class="tx-amount"><div class="tx-amount-val expense">-54,00€</div><div class="tx-who">👫 Pareja</div></div></div>
+            <div class="tx-item"><div class="tx-icon" style="background:rgba(200,245,100,0.12)">💰</div><div class="tx-info"><div class="tx-name">Nómina Febrero</div><div class="tx-meta">22 Feb · Abanca</div><div class="tx-cat-badge" style="background:rgba(200,245,100,0.12);color:var(--cat-inver)">Ingresos</div></div><div class="tx-amount"><div class="tx-amount-val income">+2.800€</div><div class="tx-who">🧑 Tú</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MOVIMIENTOS ── -->
+    <div class="page fade-in" id="page-movimientos">
+      <div class="scroll-content">
+        <div class="chip-row"><div class="chip active">Todos</div><div class="chip">Gastos</div><div class="chip">Ingresos</div><div class="chip">Pareja</div></div>
+        <div class="section-title"><span>Hoy</span></div>
+        <div class="tx-list">
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(74,222,128,0.12)">🛒</div><div class="tx-info"><div class="tx-name">Mercadona</div><div class="tx-meta">10:22 · Abanca</div><div class="tx-cat-badge" style="background:rgba(74,222,128,0.12);color:var(--cat-super)">Supermercado</div></div><div class="tx-amount"><div class="tx-amount-val expense">-67,40€</div><div class="tx-who">🧑 Tú</div></div></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(251,191,36,0.12)">⛽</div><div class="tx-info"><div class="tx-name">Repsol Gasolinera</div><div class="tx-meta">08:15 · Sabadell</div><div class="tx-cat-badge" style="background:rgba(251,191,36,0.12);color:var(--cat-coche)">Coche</div></div><div class="tx-amount"><div class="tx-amount-val expense">-48,00€</div><div class="tx-who">👩 Ella</div></div></div>
+        </div>
+        <div class="section-title"><span>Ayer</span></div>
+        <div class="tx-list">
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(249,115,22,0.12)">🍕</div><div class="tx-info"><div class="tx-name">Grosso Napoletano</div><div class="tx-meta">21:45 · Sabadell</div><div class="tx-cat-badge" style="background:rgba(249,115,22,0.12);color:var(--cat-rest)">Restaurantes</div></div><div class="tx-amount"><div class="tx-amount-val expense">-54,00€</div><div class="tx-who">👫 Pareja</div></div></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(167,139,250,0.12)">🎵</div><div class="tx-info"><div class="tx-name">Spotify Family</div><div class="tx-meta">18:00 · Revolut</div><div class="tx-cat-badge" style="background:rgba(167,139,250,0.12);color:var(--cat-subs)">Suscripciones</div></div><div class="tx-amount"><div class="tx-amount-val expense">-17,99€</div><div class="tx-who">👫 Pareja</div></div></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(34,211,238,0.12)">🏋️</div><div class="tx-info"><div class="tx-name">VivaGym mensualidad</div><div class="tx-meta">09:00 · Abanca</div><div class="tx-cat-badge" style="background:rgba(34,211,238,0.12);color:var(--cat-deporte)">Deporte</div></div><div class="tx-amount"><div class="tx-amount-val expense">-39,90€</div><div class="tx-who">🧑 Tú</div></div></div>
+        </div>
+        <div class="section-title"><span>23 Feb</span></div>
+        <div class="tx-list">
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(200,245,100,0.12)">💰</div><div class="tx-info"><div class="tx-name">Nómina Febrero</div><div class="tx-meta">Abanca</div><div class="tx-cat-badge" style="background:rgba(200,245,100,0.12);color:var(--cat-inver)">Ingresos</div></div><div class="tx-amount"><div class="tx-amount-val income">+2.800€</div><div class="tx-who">🧑 Tú</div></div></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(251,191,36,0.12)">🚗</div><div class="tx-info"><div class="tx-name">Letra coche (Santander)</div><div class="tx-meta">Abanca</div><div class="tx-cat-badge" style="background:rgba(251,191,36,0.12);color:var(--cat-coche)">Coche</div></div><div class="tx-amount"><div class="tx-amount-val expense">-280€</div><div class="tx-who">🧑 Tú</div></div></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(244,114,182,0.12)">💊</div><div class="tx-info"><div class="tx-name">Farmacia Puig</div><div class="tx-meta">Sabadell</div><div class="tx-cat-badge" style="background:rgba(244,114,182,0.12);color:var(--cat-salud)">Salud</div></div><div class="tx-amount"><div class="tx-amount-val expense">-23,50€</div><div class="tx-who">👩 Ella</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PLANIFICACIÓN ── -->
+    <div class="page fade-in" id="page-smartbudget">
+      <div class="scroll-content">
+        <div class="smart-header">
+          <div class="smart-header-title">💡 Dinero libre este mes</div>
+          <div class="smart-row"><div class="smart-row-label">💼 Ingresos totales</div><div class="smart-row-val">+5.200€</div></div>
+          <div class="smart-row"><div class="smart-row-label">🏠 Gastos fijos</div><div class="smart-row-val neg">-2.100€</div></div>
+          <div class="smart-row"><div class="smart-row-label">🏺 Aportaciones cofres</div><div class="smart-row-val neg">-480€</div></div>
+          <div class="smart-row"><div class="smart-row-label">📈 Inversión mensual</div><div class="smart-row-val neg">-500€</div></div>
+          <div class="smart-row"><div class="smart-row-label" style="font-weight:700">✅ Libre para gastar</div><div class="smart-row-val pos" style="font-size:20px">2.120€</div></div>
+        </div>
+        <div class="section-title"><span>Gastos fijos detectados</span><span class="recurring-badge badge-fixed">AUTO</span></div>
+        <div class="fixed-expense-item"><div class="fixed-expense-icon">🏠</div><div class="fixed-expense-info"><div class="fixed-expense-name">Alquiler</div><div class="fixed-expense-sub">Todos los meses · constante</div></div><div class="fixed-expense-right"><div class="fixed-expense-amount">1.200€</div><div class="fixed-expense-day">día 1</div></div></div>
+        <div class="fixed-expense-item"><div class="fixed-expense-icon">🚗</div><div class="fixed-expense-info"><div class="fixed-expense-name">Letra coche</div><div class="fixed-expense-sub">Santander · 48 meses restantes</div></div><div class="fixed-expense-right"><div class="fixed-expense-amount">280€</div><div class="fixed-expense-day">día 22</div></div></div>
+        <div class="fixed-expense-item"><div class="fixed-expense-icon">🏋️</div><div class="fixed-expense-info"><div class="fixed-expense-name">Gimnasio</div><div class="fixed-expense-sub">VivaGym · mensual</div></div><div class="fixed-expense-right"><div class="fixed-expense-amount">39,90€</div><div class="fixed-expense-day">día 9</div></div></div>
+        <div class="section-title"><span>Radar de gastos próximos</span></div>
+        <div class="upcoming-chip"><span style="font-size:22px">🚗</span><div class="upcoming-info"><div class="upcoming-name">ITV del coche</div><div class="upcoming-sub">Estimado en ~45 días</div></div><div class="upcoming-amount">~60€</div></div>
+        <div class="upcoming-chip"><span style="font-size:22px">🦷</span><div class="upcoming-info"><div class="upcoming-name">Revisión dentista</div><div class="upcoming-sub">Cada 6 meses · último: ago</div></div><div class="upcoming-amount">~80€</div></div>
+        <div class="upcoming-chip"><span style="font-size:22px">🎉</span><div class="upcoming-info"><div class="upcoming-name">Boda Ana & Rafa</div><div class="upcoming-sub">15 de marzo · cubierto con cofre</div></div><div class="upcoming-amount" style="color:var(--accent)">✓ OK</div></div>
+      </div>
+    </div>
+
+    <!-- ── COFRES ── -->
+    <div class="page fade-in" id="page-cofres">
+      <div class="scroll-content">
+        <div class="cofres-summary"><div class="cofres-summary-left"><div class="label">Total en cofres</div><div class="value">3.840€</div><div class="sub">en 5 objetivos activos</div></div><div class="cofres-summary-right"><div class="label">Aportación mensual</div><div class="value">480€/mes</div></div></div>
+        <div class="cofre-card color-yellow"><div class="cofre-header"><div><div class="cofre-emoji">💍</div><div class="cofre-name">Boda 2025</div><div class="cofre-desc">Viaje + regalos de boda</div></div><div class="cofre-badge urgent">1 mes</div></div><div class="cofre-amounts"><div class="cofre-current">1.200€</div><div class="cofre-target">de 1.500€</div></div><div class="cofre-track"><div class="cofre-fill" style="width:80%;background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div></div><div class="cofre-footer"><div class="cofre-monthly">+<strong>150€</strong>/mes</div><div class="cofre-deadline">🎯 80% · falta 300€</div></div></div>
+        <div class="cofre-card color-teal"><div class="cofre-header"><div><div class="cofre-emoji">🏖️</div><div class="cofre-name">Vacaciones verano</div><div class="cofre-desc">Mallorca · julio</div></div><div class="cofre-badge">5 meses</div></div><div class="cofre-amounts"><div class="cofre-current">800€</div><div class="cofre-target">de 2.000€</div></div><div class="cofre-track"><div class="cofre-fill" style="width:40%;background:linear-gradient(90deg,#34d399,#0d9488)"></div></div><div class="cofre-footer"><div class="cofre-monthly">+<strong>200€</strong>/mes</div><div class="cofre-deadline">📅 jul 2025</div></div></div>
+        <div class="cofre-card color-blue"><div class="cofre-header"><div><div class="cofre-emoji">🛡️</div><div class="cofre-name">Fondo emergencia</div><div class="cofre-desc">3 meses de gastos</div></div><div class="cofre-badge done">✓ En curso</div></div><div class="cofre-amounts"><div class="cofre-current">1.840€</div><div class="cofre-target">de 6.000€</div></div><div class="cofre-track"><div class="cofre-fill" style="width:31%;background:linear-gradient(90deg,var(--accent2),#4040ff)"></div></div><div class="cofre-footer"><div class="cofre-monthly">+<strong>100€</strong>/mes</div><div class="cofre-deadline">📅 ~3 años</div></div></div>
+        <div><div class="section-title"><span>Simulador de cofres</span></div></div>
+        <div class="how-card">
+          <div class="how-title">¿Cuánto necesito ahorrar?</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Objetivo (€)</label><input id="sim-goal" type="number" placeholder="2000" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif"></div>
+            <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">En cuántos meses</label><input id="sim-months" type="number" placeholder="12" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div class="interest-chip selected" onclick="selectRate(this,0)"><span>Sin interés</span><span class="rate">0%</span></div>
+              <div class="interest-chip" onclick="selectRate(this,2.5)"><span>MyInvestor</span><span class="rate">2.5%</span></div>
+              <div class="interest-chip" onclick="selectRate(this,3)"><span>Trade Republic</span><span class="rate">3%</span></div>
+            </div>
+            <div style="background:rgba(200,245,100,0.06);border:1px solid rgba(200,245,100,0.2);border-radius:12px;padding:14px;text-align:center">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Aportación mensual</div>
+              <div id="sim-monthly" style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--accent)">—</div>
+              <div id="sim-extra" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAREJA ── -->
+    <div class="page fade-in" id="page-pareja">
+      <div class="scroll-content">
+        <div class="couple-card">
+          <div class="couple-header">
+            <div class="couple-person"><div class="couple-avatar" style="background:linear-gradient(135deg,var(--accent2),#4040ff)">A</div><div><div class="couple-name">Tú</div><div class="couple-total">1.580€</div></div></div>
+            <div class="vs-divider">VS</div>
+            <div class="couple-person" style="flex-direction:row-reverse;text-align:right"><div class="couple-avatar" style="background:linear-gradient(135deg,var(--accent3),#c040a0)">M</div><div><div class="couple-name">Ella</div><div class="couple-total">1.267€</div></div></div>
+          </div>
+          <div class="split-bar-wrap">
+            <div class="split-bar"><div class="split-a" style="width:55%"></div><div class="split-b"></div></div>
+            <div class="split-meta"><span style="color:var(--accent2)">55% Tú</span><span style="color:var(--muted)">Gastos mes</span><span style="color:var(--accent3)">45% Ella</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title"><span>Gastos comunes</span><span class="tag-shared">Pareja</span></div><br>
+          <div class="budget-cat-card">
+            <div class="shared-row"><div><div class="shared-label">🏠 Alquiler</div><div style="font-size:12px;color:var(--muted)">50/50 · 600€ c/u</div></div><div class="shared-amount">1.200€</div></div>
+            <div class="shared-row"><div><div class="shared-label">💡 Luz + Agua + Gas</div><div style="font-size:12px;color:var(--muted)">50/50 · 65€ c/u</div></div><div class="shared-amount">130€</div></div>
+            <div class="shared-row"><div><div class="shared-label">🛒 Supermercado</div><div style="font-size:12px;color:var(--muted)">50/50 · 260€ c/u</div></div><div class="shared-amount">520€</div></div>
+            <div class="shared-row"><div><div class="shared-label">🎵 Spotify Family</div><div style="font-size:12px;color:var(--muted)">50/50 · 9€ c/u</div></div><div class="shared-amount">17,99€</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title"><span>Gastos individuales</span></div><br>
+          <div class="stats-row">
+            <div class="stat-card" style="border-color:rgba(107,140,255,0.3)"><div style="font-size:12px;color:var(--accent2);font-weight:600;margin-bottom:6px">🧑 Tú</div><div class="stat-value" style="font-size:18px">788€</div><div class="stat-delta">este mes</div></div>
+            <div class="stat-card" style="border-color:rgba(255,126,179,0.3)"><div style="font-size:12px;color:var(--accent3);font-weight:600;margin-bottom:6px">👩 Ella</div><div class="stat-value" style="font-size:18px">383€</div><div class="stat-delta">este mes</div></div>
+          </div>
+        </div>
+        <div class="alert info"><div class="alert-icon">💸</div><div class="alert-text">Este mes has pagado <strong>268€ más</strong> en gastos comunes. Recuerda hacer el ajuste.</div></div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchPage('resumen')"><div class="nav-icon">🏠</div><div class="nav-label">Resumen</div><div class="nav-dot"></div></div>
+    <div class="nav-item" onclick="switchPage('movimientos')"><div class="nav-icon">↕️</div><div class="nav-label">Movimientos</div><div class="nav-dot"></div></div>
+    <div class="nav-item" onclick="switchPage('smartbudget')"><div class="nav-icon">🧠</div><div class="nav-label">Planificación</div><div class="nav-dot"></div></div>
+    <div class="nav-item" onclick="switchPage('cofres')"><div class="nav-icon">🏺</div><div class="nav-label">Cofres</div><div class="nav-dot"></div></div>
+    <div class="nav-item" onclick="switchPage('pareja')"><div class="nav-icon">👫</div><div class="nav-label">Pareja</div><div class="nav-dot"></div></div>
+  </div>
+
+</div><!-- /view-dashboard -->
+
+
+<!-- ════════════════════════════════════════
+     VIEW: IMPORT
+════════════════════════════════════════ -->
+<div class="view" id="view-import">
+
+  <div class="import-header">
+    <div class="back-btn" onclick="closeImport()">←</div>
+    <div class="import-header-title" id="import-title">Importar extracto</div>
+  </div>
+
+  <div class="import-screens">
+
+    <!-- ── UPLOAD ── -->
+    <div class="import-screen active" id="iscreen-upload">
+      <div class="import-scroll">
+
+        <div class="upload-area" id="dropzone" ondragover="handleDrag(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <input type="file" accept=".csv,.xls,.xlsx" onchange="handleFile(this.files[0])">
+          <div class="upload-icon">📂</div>
+          <div class="upload-title">Arrastra tu extracto aquí</div>
+          <div class="upload-sub">O pulsa para seleccionar. CSV o Excel de tu banco.</div>
+          <div class="upload-banks">
+            <span class="bank-badge">Abanca</span>
+            <span class="bank-badge">Sabadell</span>
+            <span class="bank-badge">Revolut</span>
+            <span class="bank-badge">BBVA</span>
+            <span class="bank-badge">Santander</span>
+            <span class="bank-badge">+ más</span>
+          </div>
+        </div>
+
+        <div class="how-card">
+          <div class="how-title">Cómo funciona</div>
+          <div class="how-step"><div class="how-num">1</div><div class="how-text"><strong>Detecta el banco automáticamente</strong> — Reconoce Abanca, Sabadell, Revolut y más por el formato del archivo.</div></div>
+          <div class="how-step"><div class="how-num">2</div><div class="how-text"><strong>Clasifica con memoria</strong> — Lo que ya aprendiste no vuelve a preguntarse. Nunca.</div></div>
+          <div class="how-step"><div class="how-num">3</div><div class="how-text"><strong>Solo te pregunta las dudas</strong> — Conceptos nuevos aparecen para clasificarlos en segundos.</div></div>
+          <div class="how-step"><div class="how-num">4</div><div class="how-text"><strong>Sin duplicados garantizado</strong> — Sube el extracto del mes completo. La app ignora lo que ya tiene.</div></div>
+        </div>
+
+        <div class="section-label">Estado de tus cuentas</div>
+        <div class="dedup-banner">
+          <div class="dedup-banner-header"><div style="font-size:18px">🔒</div><div><div class="dedup-banner-title">Corte automático de fechas</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Descarga siempre el máximo rango — la app coge solo lo nuevo</div></div></div>
+          <div class="dedup-accounts">
+            <div class="dedup-account"><div class="dedup-acc-dot" style="background:#4ade80"></div><div class="dedup-acc-info"><div class="dedup-acc-name">Abanca · Cuenta corriente</div><div class="dedup-acc-last">Último: 31/01 · AMETLLER ORIGEN -67,40€</div></div><div class="dedup-acc-status">Al día</div></div>
+            <div class="dedup-account"><div class="dedup-acc-dot" style="background:#4ade80"></div><div class="dedup-acc-info"><div class="dedup-acc-name">Sabadell · Cuenta corriente</div><div class="dedup-acc-last">Último: 31/01 · TRANSFER. -200€</div></div><div class="dedup-acc-status">Al día</div></div>
+            <div class="dedup-account"><div class="dedup-acc-dot" style="background:var(--warn)"></div><div class="dedup-acc-info"><div class="dedup-acc-name">Revolut · Personal</div><div class="dedup-acc-last">Último: 28/01 · GLOVO SPAIN -18,90€</div></div><div class="dedup-acc-status" style="background:rgba(255,179,71,0.1);color:var(--warn)">3 días sin datos</div></div>
+            <div class="dedup-account"><div class="dedup-acc-dot" style="background:#4ade80"></div><div class="dedup-acc-info"><div class="dedup-acc-name">Revolut · Pareja</div><div class="dedup-acc-last">Último: 31/01 · MERCADONA -45,20€</div></div><div class="dedup-acc-status">Al día</div></div>
+          </div>
+        </div>
+
+        <div class="section-label">Memoria de clasificación</div>
+        <div class="memory-panel">
+          <div class="memory-row"><div class="memory-concept">AMETLLER ORIGEN</div><div class="memory-arrow">→</div><div style="font-weight:600;color:var(--cat-super)">🛒 Supermercado</div></div>
+          <div class="memory-row"><div class="memory-concept">SPOTIFY AB*</div><div class="memory-arrow">→</div><div style="font-weight:600;color:var(--cat-subs)">🎵 Suscripciones</div></div>
+          <div class="memory-row"><div class="memory-concept">GROSSO NAPOLETANO</div><div class="memory-arrow">→</div><div style="font-weight:600;color:var(--cat-rest)">🍽️ Restaurantes</div></div>
+          <div class="memory-row"><div class="memory-concept">REPSOL GASOLINERA</div><div class="memory-arrow">→</div><div style="font-weight:600;color:var(--cat-coche)">🚗 Coche</div></div>
+          <div class="memory-row"><div class="memory-concept">VIVAGYM*</div><div class="memory-arrow">→</div><div style="font-weight:600;color:var(--cat-deporte)">🏋️ Deporte</div></div>
+          <div style="text-align:center;padding-top:10px;font-size:12px;color:var(--muted)">47 conceptos aprendidos</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── PROCESSING ── -->
+    <div class="import-screen" id="iscreen-processing">
+      <div class="processing-wrap">
+        <div class="proc-icon">⚙️</div>
+        <div><div class="proc-title">Procesando extracto</div><div class="proc-sub" id="proc-bank-name">Detectando banco...</div></div>
+        <div class="proc-steps">
+          <div class="proc-step active" id="step1"><div class="proc-step-icon">🔍</div><div>Detectando formato del banco</div></div>
+          <div class="proc-step" id="step2"><div class="proc-step-icon">📋</div><div>Leyendo movimientos</div></div>
+          <div class="proc-step" id="step3"><div class="proc-step-icon">🔄</div><div>Filtrando duplicados</div></div>
+          <div class="proc-step" id="step4"><div class="proc-step-icon">🧠</div><div>Clasificando con memoria</div></div>
+          <div class="proc-step" id="step5"><div class="proc-step-icon">❓</div><div>Identificando dudas</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DUDAS ── -->
+    <div class="import-screen" id="iscreen-doubts">
+      <div class="doubt-header">
+        <div class="doubt-count">❓ <span id="doubt-remaining">5</span> sin clasificar</div>
+        <div class="doubt-title">¿Cómo clasificamos esto?</div>
+        <div class="doubt-sub">Una vez confirmado, lo recordará siempre.</div>
+      </div>
+      <div class="doubt-progress">
+        <div class="progress-bar"><div class="progress-fill" id="doubt-progress-bar" style="width:0%"></div></div>
+        <div class="progress-label" id="doubt-progress-label">1/5</div>
+      </div>
+      <div class="spacer-sm"></div>
+      <div class="doubt-card" id="doubt-card">
+        <div class="doubt-tx">
+          <div class="doubt-tx-icon" id="doubt-icon">🏪</div>
+          <div class="doubt-tx-info"><div class="doubt-tx-name" id="doubt-name">MERCADO BONPREU</div><div class="doubt-tx-meta" id="doubt-meta">20 Feb · Abanca</div></div>
+          <div class="doubt-tx-amount" id="doubt-amount">-34,50€</div>
+        </div>
+        <div class="doubt-question">¿Qué categoría es este gasto?</div>
+        <div class="cat-grid" id="cat-grid"></div>
+        <div class="doubt-actions">
+          <button class="btn-skip" onclick="skipDoubt()">Omitir</button>
+          <button class="btn-confirm" onclick="confirmDoubt()" id="btn-confirm" disabled style="opacity:0.4">Confirmar →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESUMEN IMPORTACIÓN ── -->
+    <div class="import-screen" id="iscreen-summary">
+      <div class="import-scroll">
+        <div class="summary-hero">
+          <div class="summary-bank-badge" id="sum-bank-badge">🏦 Abanca</div>
+          <div class="summary-count" id="sum-count">15</div>
+          <div class="summary-label">movimientos nuevos importados</div>
+        </div>
+        <div class="summary-stats">
+          <div class="stat-mini"><div class="stat-mini-label">Gastos</div><div class="stat-mini-val neg" id="sum-gastos">-890€</div></div>
+          <div class="stat-mini"><div class="stat-mini-label">Ingresos</div><div class="stat-mini-val pos" id="sum-ingresos">+2.800€</div></div>
+          <div class="stat-mini"><div class="stat-mini-label">Auto-clasificados</div><div class="stat-mini-val" style="color:var(--accent2)" id="sum-auto">10</div></div>
+          <div class="stat-mini"><div class="stat-mini-label">Aprendidos hoy</div><div class="stat-mini-val" style="color:var(--accent)" id="sum-learned">5</div></div>
+        </div>
+        <div class="dedup-result-card">
+          <div class="dedup-result-title">🔄 Deduplicación automática</div>
+          <div class="dedup-row"><div class="dedup-row-label">Total en el archivo</div><div class="dedup-row-val" id="ded-total">103</div></div>
+          <div class="dedup-row"><div class="dedup-row-label">Ya existían (ignorados)</div><div class="dedup-row-val skip-val" id="ded-skip">— 88 duplicados</div></div>
+          <div class="dedup-row"><div class="dedup-row-label">Nuevos importados</div><div class="dedup-row-val new-val" id="ded-new">+ 15 nuevos ✓</div></div>
+          <div style="margin-top:12px;padding:10px 12px;background:rgba(107,140,255,0.06);border:1px solid rgba(107,140,255,0.15);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.5">
+            💡 Descarga siempre el extracto completo o más. La app detecta qué ya tiene y nunca duplica datos.
+          </div>
+        </div>
+        <div class="section-label" style="padding:0">Por categoría</div>
+        <div id="cat-summary-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="alert success"><div class="alert-icon">✅</div><div class="alert-text">Dashboard actualizado con <strong id="sum-learned-msg">5 conceptos nuevos</strong> aprendidos.</div></div>
+        <button class="btn-primary" onclick="finishImport()">Ver en el dashboard →</button>
+      </div>
+    </div>
+
+  </div><!-- /import-screens -->
+</div><!-- /view-import -->
+
+</div><!-- /app -->
+
+<script>
+// ── Live clock ──
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const el = document.getElementById('status-time');
+  if (el) el.textContent = `${h}:${m}`;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// ── CATEGORIES ──
+const CATS = [
+  { id:'super',   label:'Supermercado', icon:'🛒', color:'var(--cat-super)',   keywords:['mercadona','ametller','bonpreu','carrefour','lidl','alcampo','dia ','eroski','condis','caprabo','bonarea'] },
+  { id:'rest',    label:'Restaurantes', icon:'🍽️', color:'var(--cat-rest)',    keywords:['restaurant','bar ','cafe','cafeteria','mcdonalds','burger','pizza','sushi','grosso','udon','glovo','deliveroo','just eat'] },
+  { id:'trans',   label:'Transporte',   icon:'🚇', color:'var(--cat-trans)',   keywords:['metro','tren','renfe','bus ','uber','cabify','taxi','t-casual','bicing','fgc'] },
+  { id:'subs',    label:'Suscripciones',icon:'🎵', color:'var(--cat-subs)',    keywords:['spotify','netflix','amazon prime','hbo','disney','apple','google one','chatgpt','openai'] },
+  { id:'hogar',   label:'Hogar',        icon:'🏠', color:'var(--cat-hogar)',   keywords:['alquiler','comunidad','endesa','iberdrola','naturgy','gas natural','agua ','vivendi','ikea'] },
+  { id:'coche',   label:'Coche',        icon:'🚗', color:'var(--cat-coche)',   keywords:['repsol','cepsa','bp ','shell','galp','gasolinera','parking','aparcamiento','peaje','autopista','parkia','letra coche'] },
+  { id:'salud',   label:'Salud',        icon:'💊', color:'var(--cat-salud)',   keywords:['farmacia','clinica','medico','dentista','optica','hospital','sanitas','adeslas'] },
+  { id:'deporte', label:'Deporte',      icon:'🏋️', color:'var(--cat-deporte)', keywords:['gym','vivagym','fitness','sport','decathlon','running','piscina','padel'] },
+  { id:'compras', label:'Compras',      icon:'🛍️', color:'var(--cat-compras)', keywords:['zara','h&m','mango','el corte','amazon','mediamarkt','fnac','primark'] },
+  { id:'viajes',  label:'Viajes',       icon:'✈️', color:'var(--cat-viajes)',  keywords:['vueling','ryanair','iberia','hotel','booking','airbnb','aena'] },
+  { id:'otros',   label:'Otros',        icon:'📦', color:'var(--cat-otros)',   keywords:[] },
+];
+
+// ── MEMORY (persisted via localStorage) ──
+function loadMemory() {
+  try { return JSON.parse(localStorage.getItem('cat_memory') || '{}'); } catch(e) { return {}; }
+}
+function saveMemory(mem) {
+  try { localStorage.setItem('cat_memory', JSON.stringify(mem)); } catch(e) {}
+}
+let memory = {
+  ...{ 'AMETLLER ORIGEN':'super','SPOTIFY AB*':'subs','GROSSO NAPOLETANO':'rest','REPSOL GASOLINERA':'coche','VIVAGYM*':'deporte','NETFLIX.COM':'subs','MERCADONA':'super','ENDESA ENERGIA':'hogar','AMAZON.ES':'compras','RENFE':'trans','LETRA COCHE':'coche' },
+  ...loadMemory()
+};
+
+// ── DEMO DOUBTS ──
+const DOUBTS = [
+  { concept:'MERCADO BONPREU',    amount:-34.50, icon:'🏪', meta:'20 Feb · Abanca' },
+  { concept:'GLOVO SPAIN SL',     amount:-22.80, icon:'🛵', meta:'20 Feb · Revolut' },
+  { concept:'PARKIA DIAGONAL',    amount:-4.50,  icon:'🅿️', meta:'18 Feb · Abanca' },
+  { concept:'CLINICA DENTAL GRAU',amount:-120,   icon:'🦷', meta:'17 Feb · Sabadell' },
+  { concept:'PELUQUERIA TONI',    amount:-38,    icon:'✂️', meta:'16 Feb · Abanca' },
+];
+
+let currentDoubtIdx = 0;
+let selectedCat = null;
+let resolvedDoubts = [];
+
+// ── NAVIGATION ──
+const pageTitles = { resumen:'Febrero 2025', movimientos:'Movimientos', smartbudget:'Planificación', cofres:'Mis Cofres', pareja:'Vista Pareja' };
+const pageOrder  = ['resumen','movimientos','smartbudget','cofres','pareja'];
+
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + name);
+  if (page) { page.classList.add('active'); page.classList.remove('fade-in'); void page.offsetWidth; page.classList.add('fade-in'); }
+  const idx = pageOrder.indexOf(name);
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navItems[idx]) navItems[idx].classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[name] || name;
+}
+
+function openImport() {
+  document.getElementById('view-dashboard').classList.remove('active');
+  document.getElementById('view-import').classList.add('active');
+  showIScreen('iscreen-upload');
+  document.getElementById('import-title').textContent = 'Importar extracto';
+}
+
+function closeImport() {
+  document.getElementById('view-import').classList.remove('active');
+  document.getElementById('view-dashboard').classList.add('active');
+}
+
+function finishImport() {
+  closeImport();
+  // Show success toast briefly
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0a0a0f;padding:12px 20px;border-radius:30px;font-family:Syne,sans-serif;font-weight:700;font-size:14px;z-index:999;white-space:nowrap;box-shadow:0 4px 20px rgba(200,245,100,0.3)';
+  toast.textContent = '✓ Dashboard actualizado';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+function showIScreen(id) {
+  document.querySelectorAll('.import-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── DRAG & DROP ──
+function handleDrag(e) { e.preventDefault(); document.getElementById('dropzone').classList.add('dragover'); }
+function handleDragLeave(e) { document.getElementById('dropzone').classList.remove('dragover'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) simulateImport(file.name);
+}
+function handleFile(file) { if (file) simulateImport(file.name); }
+
+function detectBank(filename) {
+  const f = filename.toLowerCase();
+  if (f.includes('abanca')) return 'Abanca';
+  if (f.includes('sabadell')) return 'Banc Sabadell';
+  if (f.includes('revolut')) return 'Revolut';
+  if (f.includes('bbva')) return 'BBVA';
+  if (f.includes('santander')) return 'Santander';
+  if (f.includes('caixa')) return 'CaixaBank';
+  return 'Banco detectado';
+}
+
+function simulateImport(filename) {
+  showIScreen('iscreen-processing');
+  document.getElementById('import-title').textContent = 'Procesando...';
+  const bankName = detectBank(filename);
+  const steps = ['step1','step2','step3','step4','step5'];
+  steps.forEach((id,i) => {
+    const el = document.getElementById(id);
+    el.className = 'proc-step';
+    el.querySelector('.proc-step-icon').textContent = ['🔍','📋','🔄','🧠','❓'][i];
+  });
+  document.getElementById('proc-bank-name').textContent = 'Detectando banco...';
+  let delay = 500;
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      if (i === 0) document.getElementById('proc-bank-name').textContent = `Detectado: ${bankName}`;
+      const el = document.getElementById(id);
+      if (i > 0) document.getElementById(steps[i-1]).className = 'proc-step done';
+      if (i < steps.length - 1) el.classList.add('active');
+      else el.classList.add('active');
+    }, delay + i * 700);
+  });
+  setTimeout(() => {
+    document.getElementById('step5').className = 'proc-step done';
+    currentDoubtIdx = 0; selectedCat = null; resolvedDoubts = [];
+    showDoubt();
+    showIScreen('iscreen-doubts');
+    document.getElementById('import-title').textContent = 'Clasificar dudas';
+  }, delay + steps.length * 700 + 400);
+}
+
+// ── DOUBTS ──
+function buildCatGrid(selectedId) {
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = CATS.filter(c => c.id !== 'ingresos').map(cat => `
+    <div class="cat-btn ${selectedId===cat.id?'selected':''}"
+         style="${selectedId===cat.id?`border-color:${cat.color};background:${cat.color.replace('var(','')}15`:''}"
+         onclick="selectCat('${cat.id}')">
+      <div class="cat-dot-sm" style="background:${cat.color}"></div>
+      <span>${cat.icon} ${cat.label}</span>
+    </div>`).join('');
+}
+
+function selectCat(id) {
+  selectedCat = id;
+  buildCatGrid(id);
+  const btn = document.getElementById('btn-confirm');
+  btn.disabled = false; btn.style.opacity = '1';
+}
+
+function showDoubt() {
+  if (currentDoubtIdx >= DOUBTS.length) { showSummary(); return; }
+  const d = DOUBTS[currentDoubtIdx];
+  document.getElementById('doubt-remaining').textContent = DOUBTS.length - currentDoubtIdx;
+  document.getElementById('doubt-icon').textContent = d.icon;
+  document.getElementById('doubt-name').textContent = d.concept;
+  document.getElementById('doubt-meta').textContent = d.meta;
+  const amt = document.getElementById('doubt-amount');
+  amt.textContent = (d.amount < 0 ? '' : '+') + Math.abs(d.amount).toFixed(2).replace('.',',') + '€';
+  amt.style.color = d.amount < 0 ? 'var(--text)' : 'var(--teal)';
+  selectedCat = null;
+  buildCatGrid(null);
+  const btn = document.getElementById('btn-confirm');
+  btn.disabled = true; btn.style.opacity = '0.4';
+  const pct = (currentDoubtIdx / DOUBTS.length) * 100;
+  document.getElementById('doubt-progress-bar').style.width = pct + '%';
+  document.getElementById('doubt-progress-label').textContent = `${currentDoubtIdx+1}/${DOUBTS.length}`;
+}
+
+function confirmDoubt() {
+  if (!selectedCat) return;
+  const d = DOUBTS[currentDoubtIdx];
+  memory[d.concept] = selectedCat;
+  saveMemory(memory);
+  resolvedDoubts.push({ ...d, cat: selectedCat });
+  const card = document.getElementById('doubt-card');
+  card.style.transform = 'translateX(60px)'; card.style.opacity = '0';
+  setTimeout(() => {
+    card.style.transform = ''; card.style.opacity = '';
+    currentDoubtIdx++; showDoubt();
+  }, 250);
+}
+
+function skipDoubt() { currentDoubtIdx++; showDoubt(); }
+
+function showSummary() {
+  showIScreen('iscreen-summary');
+  document.getElementById('import-title').textContent = 'Importación lista';
+  // Compute category totals from demo data
+  const catTotals = {};
+  const demoTxs = [
+    {concept:'AMETLLER ORIGEN',amount:-67.40},{concept:'REPSOL GASOLINERA',amount:-48},{concept:'GROSSO NAPOLETANO',amount:-54},
+    {concept:'SPOTIFY AB*',amount:-17.99},{concept:'NOMINA FEBRERO',amount:2800},{concept:'LETRA COCHE',amount:-280},
+    {concept:'VIVAGYM*',amount:-39.90},{concept:'MERCADO BONPREU',amount:-34.50},{concept:'GLOVO SPAIN SL',amount:-22.80},
+    {concept:'NETFLIX.COM',amount:-15.99},{concept:'FARMACIA PUIG',amount:-23.50},{concept:'PARKIA DIAGONAL',amount:-4.50},
+    {concept:'CLINICA DENTAL GRAU',amount:-120},{concept:'PELUQUERIA TONI',amount:-38},{concept:'ENDESA ENERGIA',amount:-89.40}
+  ];
+  let gastos = 0, ingresos = 0;
+  demoTxs.forEach(tx => {
+    let cat = memory[tx.concept];
+    if (!cat) { const c = tx.concept.toLowerCase(); for (const ct of CATS) { if (ct.keywords.some(k => c.includes(k))) { cat = ct.id; break; } } }
+    if (!cat) cat = 'otros';
+    if (tx.amount < 0) { gastos += tx.amount; catTotals[cat] = (catTotals[cat]||0) + Math.abs(tx.amount); }
+    else ingresos += tx.amount;
+  });
+  document.getElementById('sum-gastos').textContent = '-' + Math.abs(gastos).toFixed(0) + '€';
+  document.getElementById('sum-ingresos').textContent = '+' + ingresos.toFixed(0) + '€';
+  document.getElementById('sum-auto').textContent = demoTxs.length - DOUBTS.length;
+  document.getElementById('sum-learned').textContent = resolvedDoubts.length;
+  document.getElementById('sum-learned-msg').textContent = resolvedDoubts.length + ' conceptos nuevos';
+  const list = document.getElementById('cat-summary-list');
+  list.innerHTML = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(([catId,total]) => {
+    const cat = CATS.find(c=>c.id===catId) || CATS[CATS.length-1];
+    const isNew = resolvedDoubts.some(d=>d.cat===catId);
+    return `<div class="cat-sum-row"><div class="cat-sum-dot" style="background:${cat.color}"></div><div class="cat-sum-name">${cat.icon} ${cat.label}</div>${isNew?'<span class="new-badge">NUEVO</span>':'<span class="learned-badge">MEM</span>'}<div class="cat-sum-amount">${total.toFixed(0)}€</div></div>`;
+  }).join('');
+}
+
+// ── COFRES SIMULATOR ──
+let currentRate = 0;
+function selectRate(el, rate) {
+  document.querySelectorAll('.interest-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentRate = rate; updateSim();
+}
+function updateSim() {
+  const goal = parseFloat(document.getElementById('sim-goal')?.value) || 0;
+  const months = parseFloat(document.getElementById('sim-months')?.value) || 1;
+  const mr = currentRate / 100 / 12;
+  const monthly = mr === 0 ? goal/months : goal * mr / (Math.pow(1+mr,months)-1);
+  const totalSaved = monthly * months;
+  const interest = totalSaved - goal;
+  const simEl = document.getElementById('sim-monthly');
+  const extraEl = document.getElementById('sim-extra');
+  if (simEl) simEl.textContent = goal > 0 ? Math.ceil(monthly) + '€' : '—';
+  if (extraEl) extraEl.textContent = currentRate > 0 && interest > 0 ? `Con ${currentRate}% TAE ahorras ${Math.abs(interest).toFixed(0)}€ extra` : '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const g = document.getElementById('sim-goal');
+  const m = document.getElementById('sim-months');
+  if (g) g.addEventListener('input', updateSim);
+  if (m) m.addEventListener('input', updateSim);
+  updateSim();
+});
+
+// ── PWA MANIFEST (inline) ──
+const manifest = {
+  name: 'Finanzas · Pareja',
+  short_name: 'Finanzas',
+  start_url: '.',
+  display: 'standalone',
+  background_color: '#0f0f13',
+  theme_color: '#0f0f13',
+  icons: [{
+    src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%230f0f13"/><text y=".9em" font-size="80" x="10">💰</text></svg>',
+    sizes: '192x192', type: 'image/svg+xml'
+  }]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+document.getElementById('manifest-placeholder').href = URL.createObjectURL(blob);
+</script>
+</body>
+</html>
